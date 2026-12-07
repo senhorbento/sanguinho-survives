@@ -12,4 +12,4 @@
 11. Random mode and exclusions.
 12. Sprites, music, sound, visual refinement.
 13. Balance, full seed recertification, manual review, final approval, publication.
-For each sprint: plan, implement, test, review, update status with evidence. Do not claim completion without checks. Current status: scaffold generated; Sprint 1 pending verification.
+For each sprint: plan, implement, test, review, update status with evidence. Do not claim completion without checks. Current status: Sprint 1 infrastructure implemented and locally verified in branch `sprint/01-infrastructure`; visual baselines and Node.js 22.12+ environment approval remain pending. Sprint 1 is not complete.
