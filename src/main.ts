@@ -18,10 +18,17 @@ class BootScene extends Phaser.Scene {
     this.title?.setPosition(centerX, centerY - 24);
     this.subtitle?.setPosition(centerX, centerY + 12);
     const rotate = document.querySelector<HTMLElement>('#rotate');
-    if (rotate) rotate.hidden = !(size.height > size.width && size.width <= 768);
+    if (rotate) rotate.hidden = !(window.innerHeight > window.innerWidth && window.innerWidth <= 768);
     if (rotate) {
       rotate.style.top = `${safeTop + 8}px`;
       rotate.style.left = `${centerX}px`;
+    }
+    const game = document.querySelector<HTMLElement>('#game');
+    if (game) {
+      game.dataset.gameplayWidth = `${this.scale.displaySize.width}`;
+      game.dataset.gameplayHeight = `${this.scale.displaySize.height}`;
+      game.dataset.gameplayLeft = `${this.scale.canvasBounds.left}`;
+      game.dataset.gameplayTop = `${this.scale.canvasBounds.top}`;
     }
   }
 }
@@ -33,7 +40,7 @@ new Phaser.Game({
   height: 360,
   pixelArt: true,
   backgroundColor: '#243d52',
-  scale: { mode: Phaser.Scale.RESIZE, autoCenter: Phaser.Scale.CENTER_BOTH },
+  scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: 640, height: 360 },
   physics: { default: 'arcade', arcade: { gravity: { x: 0, y: 900 }, fixedStep: true } },
   scene: BootScene,
 });
