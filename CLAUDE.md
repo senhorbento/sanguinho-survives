@@ -2,50 +2,55 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-@AGENTS.md
+Read `AGENTS.md` first: it is the authoritative source for project workflow, approvals, Git rules and the mandatory regression-testing policy. Read `docs/ROADMAP.md`, `docs/GAME_DESIGN.md` and the applicable domain specification before changing code; consult `docs/DECISIONS.md` for unresolved tuning decisions.
 
 ## Development commands
 
+Requires Node.js 22.12+ and npm 10+. Use the repository `.nvmrc` or an equivalent version manager.
+
 - `npm ci` — install the locked dependency tree.
 - `npm run dev` — start the Vite development server.
-- `npm run build` — create the production bundle in `dist/`.
-- `npm run preview` — serve the production build locally.
-- `npm run check` — validate Node.js runtime, then run typechecking, ESLint, unit tests, asset validation and the build.
+- `npm run build` — create the production bundle.
+- `npm run preview` — serve the production bundle locally.
+- `npm run check` — validate Node.js, typecheck, lint, run unit tests, validate assets and build.
 - `npm run typecheck` — run TypeScript without emitting files.
 - `npm run lint` — lint the repository.
 - `npm run test` — run all Vitest unit tests once.
 - `npx vitest run tests/unit/seed.test.ts` — run one unit-test file.
-- `npx vitest run -t "test name"` — run a matching unit test.
+- `npx vitest run -t "test name"` — run matching unit tests.
 - `npm run test:e2e` — run non-visual Playwright tests across configured viewports.
-- `npm run test:visual` — compare Playwright screenshots with human-approved baselines; fails when baselines are missing.
-- `npm run test:visual:generate` — generate candidate screenshots for manual review; never treat them as approved automatically.
 - `npx playwright test tests/e2e/boot.spec.ts --project=desktop` — run one E2E file/project.
 - `npx playwright test -g "test name"` — run a matching Playwright test.
+- `npm run test:visual` — compare against human-approved visual baselines; it fails when baselines are missing.
+- `npm run test:visual:generate` — generate visual candidates for manual review only; never approve or commit them without owner approval.
 - `npm run validate:assets` — validate the runtime asset manifest.
 - `npm run seeds:report` — report campaign, candidate and blacklist registry counts.
-- `npm run seeds:blacklist -- <chapter> <difficulty> <seed> <reason>` — record a rejected seed candidate.
-- `npm run seeds:release` — validate release-ready campaign registry metadata; it is expected to fail until approved campaign seeds exist.
+- `npm run seeds:blacklist -- <chapter> <difficulty> <seed> <reason>` — record a rejected candidate.
+- `npm run seeds:release` — validate release-ready campaign metadata; it is expected to fail until approved campaign seeds exist.
 
-Use Node.js 22.12 or newer. The repository's `.nvmrc`, `package.json` engine requirement and CI workflows must remain aligned. Install Chromium for Playwright with `npx playwright install --with-deps chromium` when the browser is not available.
+Install Chromium for Playwright when needed with `npx playwright install --with-deps chromium`.
 
 ## Architecture
 
-This is a TypeScript strict-mode Phaser 3 platformer built and served by Vite. The current implementation is intentionally a boot-screen scaffold plus pure seed utilities; gameplay systems are added incrementally by the roadmap and must not be anticipated.
+This is a strict TypeScript Phaser 3 platformer served by Vite. The current product is intentionally a boot-screen scaffold plus deterministic seed utilities; implement only the active roadmap sprint rather than anticipating later gameplay systems.
 
-- `src/main.ts` is the Phaser/browser composition root. Phaser scenes own rendering and engine lifecycles; HTML/CSS owns the outer shell and menus.
-- `src/generation/` contains deterministic, rendering-independent generation and seed contracts. Keep domain logic pure where possible.
-- `src/core/` is for shared domain contracts and simulation rules; `src/game/` is for Phaser adapters and scene/gameplay integration.
-- `src/persistence/` is reserved for repository interfaces and IndexedDB adapters; persistence must remain separate from simulation and UI.
-- `src/ui/` contains the DOM-facing interface; `src/styles/` contains global presentation. Follow the documented responsive landscape/portrait behavior and verify it in a real browser.
-- `public/assets/` contains runtime assets and `assets-source/` contains source material. Asset provenance and licensing are tracked through `public/assets/manifest.json`; do not invent or replace approved artwork.
-- `data/seeds/` stores campaign, candidate and blacklist registries. Registry tooling must never fabricate approvals or remove blacklist entries.
-- `tests/unit/` tests pure contracts with Vitest; `tests/integration/` is for cross-boundary behavior; `tests/e2e/` tests actual browser behavior with Playwright. Visual snapshots are fixed-environment, human-approved artifacts, not disposable test output.
-- `tools/` contains repository validation and registry scripts. `.github/workflows/` contains CI and manually dispatched Pages deployment.
+The browser/Phaser composition root creates the game and owns the outer integration. Phaser scenes own rendering, engine lifecycles and Arcade Physics; HTML/CSS owns the shell and menus. Keep the following boundaries intact:
 
-The intended boundaries are: pure simulation/generation domain logic, Phaser adapters for rendering and physics, input translated into actions, persistence behind repository interfaces, and UI independent from game simulation. Avoid duplicated rules, global mutable state and unbounded loops. Keep asset URLs relative for GitHub Pages.
+- Pure generation and simulation rules must remain independent of Phaser and rendering. Deterministic seed utilities belong in the generation/domain layer and should be testable with Vitest.
+- Input is translated into domain actions; Phaser adapters handle scene, rendering and physics integration rather than duplicating simulation rules.
+- Persistence is isolated behind repository interfaces and IndexedDB adapters; it must not leak into UI or simulation logic.
+- DOM-facing UI and global presentation remain separate from game simulation. Verify responsive behavior in a real browser.
+- Runtime assets are distinct from source material. Asset provenance and licensing are recorded in `public/assets/manifest.json`; do not invent final artwork or replace approved assets.
+- Seed registries under `data/seeds/` are data, not approval mechanisms. Tooling must not fabricate approvals or remove blacklist entries.
 
-## Workflow
+Use relative asset URLs for GitHub Pages. Avoid duplicated rules, global mutable state and unbounded loops. Keep chapter, enemy and boss content data-driven as those systems are introduced.
 
-Read `docs/ROADMAP.md`, `docs/GAME_DESIGN.md` and the applicable domain specification before changing code. Read `docs/DECISIONS.md` for unresolved tuning decisions. Use plan mode for substantial changes and delegate bounded, non-overlapping work when useful. Use the relevant repository skill for repeatable workflows.
+## Testing and bug fixes
 
-Use English identifiers, documentation and commits; player-facing text is Brazilian Portuguese. Do not add source comments. Keep changes scoped to the active sprint. Ask the owner before architectural or mechanic changes, dependency changes with material impact, accepting final artwork or campaign seeds, changing approved visual baselines, or deployment. Before claiming completion, run `npm run check` and `npm run test:e2e`, inspect UI changes with Playwright, and report commands, results and blockers in Portuguese. Do not mark a sprint complete until its acceptance criteria and required approvals pass.
+`AGENTS.md` defines the mandatory regression-testing policy for every bug fix, including defects found during development, manual testing, automated testing or review. In particular, reproduce the defect, add and fail an automated regression test before the fix, implement the smallest correction, rerun the regression and relevant existing tests, review coverage, and commit the correction with its regression test together. Select unit, integration, E2E, visual or deterministic-seed coverage according to the defect boundary. Do not alter expectations, skip tests or update visual baselines to conceal a defect.
+
+Before claiming completion, run `npm run check` and `npm run test:e2e`; inspect UI changes with Playwright. Report commands, results and blockers in Portuguese. Keep source identifiers, documentation, tests and commits in English; player-facing copy is Brazilian Portuguese.
+
+## External agent configuration
+
+If OpenAI Codex or Gemini CLI configuration is present, offer the owner the deterministic import flow instead of reading or copying those files manually: ask them to reply `/import` to scan and list importable MCP servers, slash commands, subagents, skills and instructions, followed by `/import --yes=<digest>` to apply selected user-level items. If `/import` is unavailable, tell them to run `claude import` from a terminal.
