@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Read `AGENTS.md` first: it is the authoritative source for project workflow, approvals, Git rules and the mandatory regression-testing policy. Read `docs/ROADMAP.md`, `docs/GAME_DESIGN.md` and the applicable domain specification before changing code; consult `docs/DECISIONS.md` for unresolved tuning decisions.
+Read `AGENTS.md` first: it is the authoritative source for project workflow, approvals, Git rules, mandatory regression-testing policy, silent execution and consolidated reporting. Read `docs/ROADMAP.md`, `docs/GAME_DESIGN.md` and the applicable domain specification before changing code; consult `docs/DECISIONS.md` for unresolved tuning decisions.
 
 ## Development commands
 

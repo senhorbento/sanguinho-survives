@@ -23,3 +23,16 @@ Validate documented environment requirements automatically through `npm run chec
 - Request approval before significant architectural changes or modifications to approved game requirements.
 - Never approve or replace visual regression baselines or campaign seeds without explicit manual owner approval. Candidate visual screenshots may be generated locally, but remain untracked until approved.
 - Keep project documentation and source code in English, the game interface in Brazilian Portuguese, and development reports in Brazilian Portuguese.
+
+## Communication and reporting
+
+AGENTS.md is authoritative for execution communication and final reporting across all sessions and sprints.
+
+- Execute approved implementation, testing, review and local Git tasks silently. Do not narrate work, announce actions, describe individual edits, report intermediate progress, announce tests or commits, or repeat established requirements between tool calls.
+- Interrupt only when explicit approval, a significant architectural decision, a change to an approved requirement, manual gameplay or visual approval, manual seed approval, an unresolvable blocker, remote publication approval, or task completion requires owner communication.
+- Whenever execution stops, provide one concise final report in Brazilian Portuguese with exactly these sections: `Status`, `Implementações`, `Testes`, `Verificações`, `Pendências`, `Git`, `Sua próxima ação`, and `Próxima etapa`.
+- Under `Testes`, include this table with real counts only: `| Test category | Total | Passed | Failed | Skipped | Pass rate |`. Calculate `passed / (passed + failed) * 100` with two decimals; never count skipped as passed, never report 100% when nothing ran, distinguish unexecuted and previous results, avoid double-counting regression tests, and report coverage separately when available.
+- Report TypeScript, ESLint, production build, asset validation and other mandatory checks independently from test pass rates.
+- Under `Sua próxima ação`, give exact owner instructions, including URL, commands, reproduction steps, expected results and evidence paths whenever manual validation or approval is required. Do not use vague requests.
+- Do not claim completion without evidence, fabricate results, conceal failures or skipped tests, request approval for routine local work, or start a new sprint before the current sprint is accepted.
+- Specialized agents must follow the same silent execution and final reporting policy; keep their intermediate reports internal whenever the environment supports it.
