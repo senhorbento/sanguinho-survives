@@ -2,14 +2,17 @@
 
 The movement laboratory is available only with `?lab=movement` during development. The production boot does not expose the laboratory or its debug overlay.
 
-`data/movement-capabilities.json` is the machine-readable characterization profile consumed by future procedural generation work. Its `configVersion` must match `MOVEMENT_CONFIG_VERSION` in `src/core/movement.ts`.
+`data/movement-capabilities.json` is the machine-readable characterization profile consumed by future procedural generation work. Its `configVersion` must match `MOVEMENT_CONFIG_VERSION` in `src/core/movement.ts`. The current profile is `movement-v2`; previous measurements are invalid after the Sprint 2 tuning corrections.
 
 ## Active configuration
 
 - Logical gameplay resolution: 640x360 pixels.
 - Movement speed: 150 px/s.
-- Acceleration: 900 px/s².
-- Deceleration: 1100 px/s².
+- Acceleration: 630 px/s².
+- Deceleration: 770 px/s².
+- Approximate acceleration time: 238 ms.
+- Approximate deceleration time: 195 ms.
+- Approximate stopping distance from maximum speed: 14.6 px.
 - Gravity: 900 px/s².
 - Single jump velocity: 330 px/s.
 - Double jump velocity: 300 px/s.
@@ -17,7 +20,9 @@ The movement laboratory is available only with `?lab=movement` during developmen
 - Climbing speed: 100 px/s.
 - Coyote time: 100 ms.
 - Jump buffer: 120 ms.
+- Slide speed: 276 px/s.
 - Slide duration: 420 ms.
+- Approximate slide distance: 115.9 px.
 - Collision boxes: standing 20x34, crouching 20x22, sliding 28x16.
 - Safe margin: 8 px.
 
