@@ -20,7 +20,7 @@ The workflow publishes only `dist/` using the official Pages artifact and deploy
 
 ## CI/CD architecture
 
-`.github/workflows/ci.yml` validates branches and pull requests. `.github/workflows/deploy.yml` runs the required quality gates, builds Vite output and deploys Pages only from `main`.
+`.github/workflows/ci.yml` validates sprint branch pushes and pull requests targeting `main`. Its required status checks are `check`, `e2e-desktop`, `e2e-mobile-landscape`, `e2e-mobile-portrait` and `visual`; each uploads Playwright reports and failure screenshots as artifacts. `.github/workflows/deploy.yml` runs the same required checks on `main`, validates the preview release stage, builds Vite output and deploys Pages only from `main`.
 
 Deployment quality gates are:
 
@@ -30,7 +30,7 @@ Deployment quality gates are:
 - approved visual regression;
 - development preview release validation.
 
-The workflow uses Node.js from `.nvmrc`, `npm ci`, least-privilege Pages permissions and a concurrency group that cancels conflicting deployments.
+The workflow uses Node.js from `.nvmrc`, `npm ci`, least-privilege Pages permissions and a concurrency group that cancels conflicting deployments. Incomplete campaign seed registries block only `test:release:complete`; they do not block normal CI or development preview validation.
 
 ## Release stages
 
