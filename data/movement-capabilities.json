@@ -1,5 +1,6 @@
 {
   "configVersion": "movement-v2",
+  "physicsConfigHash": "b448f81412742439908850dbb8c158f654e093a8f42f819c746e1cd55348f946",
   "units": "pixels",
   "methodology": "Deterministic fixed-step characterization from the active movement configuration with held-jump release gravity and safe limits subtracting the configured margin.",
   "movement": { "speed": 150, "acceleration": 630, "deceleration": 770, "gravity": 900, "climbSpeed": 100, "accelerationTimeMs": 238, "decelerationTimeMs": 195, "stoppingDistance": 14.6 },

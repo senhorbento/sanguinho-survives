@@ -16,11 +16,11 @@ DNS changes must not modify the existing Bendito deployment.
 
 Pages must be configured to use **GitHub Actions** as its publishing source. Repository settings and custom-domain configuration require owner approval and are not changed by local commits.
 
-The workflow publishes only `dist/` using the official Pages artifact and deployment actions. It runs after pushes to `main` and supports manual execution restricted by the workflow condition to `main`.
+The workflow publishes only `dist/` using the official Pages artifact and deployment actions. It runs after pushes to `main`; manual dispatch must be started with `main` selected and is rejected by the workflow guard on any other ref. The current Pages inspection reports source `main:/`, workflow publishing, custom domain `sanguinho.senhorbento.com.br`, and an approved certificate; HTTPS enforcement still requires owner confirmation.
 
 ## CI/CD architecture
 
-`.github/workflows/ci.yml` validates sprint branch pushes and pull requests targeting `main`. Its required status checks are `check`, `e2e-desktop`, `e2e-mobile-landscape`, `e2e-mobile-portrait` and `visual`; each uploads Playwright reports and failure screenshots as artifacts. `.github/workflows/deploy.yml` runs the same required checks on `main`, validates the preview release stage, builds Vite output and deploys Pages only from `main`.
+`.github/workflows/ci.yml` validates sprint branch pushes and pull requests targeting `main`. The workflow's current job IDs are `check`, `e2e-desktop`, `e2e-mobile-landscape`, `e2e-mobile-portrait` and `visual`; these are the names to verify in a completed GitHub run before adding required status checks to a Ruleset. Each E2E job uploads Playwright reports and failure screenshots as artifacts. `.github/workflows/deploy.yml` runs the same required checks on `main`, validates the preview release stage, builds Vite output and deploys Pages only from `main`.
 
 Deployment quality gates are:
 
@@ -58,6 +58,25 @@ npm run test:e2e:mobile:landscape
 npm run test:e2e:mobile:portrait
 npm run test:visual
 ```
+
+## Read-only GitHub inspection
+
+Run these commands before preparing repository rules. They inspect state only and do not change GitHub:
+
+```sh
+gh auth status
+gh repo view senhorbento/sanguinho-survives
+gh api repos/senhorbento/sanguinho-survives/branches/main/protection
+gh api repos/senhorbento/sanguinho-survives/rulesets
+gh api repos/senhorbento/sanguinho-survives/pages
+gh run list --repo senhorbento/sanguinho-survives --limit 10
+```
+
+The current inspection found repository administration permission, no legacy branch protection, an active `Protect main` Ruleset with deletion, non-fast-forward and pull-request rules but no required status checks, and Pages configured for `main:/` with workflow publishing. The observed completed CI run job names must be confirmed from a successful run before using them in a required-status-check rule.
+
+## Owner-approved remote configuration
+
+No remote settings are changed by local validation or commits. After one consolidated owner approval, configure the `main` Ruleset to require pull requests, prevent deletion and force pushes, allow squash merging according to repository policy, and require the verified CI job names. Confirm Pages uses GitHub Actions, the custom domain, and enforced HTTPS. Do not alter Bendito DNS or deployment settings.
 
 ## Rollback
 

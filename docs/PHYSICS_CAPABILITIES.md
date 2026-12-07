@@ -2,7 +2,7 @@
 
 The movement laboratory is available only with `?lab=movement` during development. The production boot does not expose the laboratory or its debug overlay.
 
-`data/movement-capabilities.json` is the machine-readable characterization profile consumed by future procedural generation work. Its `configVersion` must match `MOVEMENT_CONFIG_VERSION` in `src/core/movement.ts`. The current profile is `movement-v2`; previous measurements are invalid after the Sprint 2 tuning corrections.
+`data/movement-capabilities.json` is the machine-readable characterization profile consumed by future procedural generation work. Its `configVersion` must match `MOVEMENT_CONFIG_VERSION` in `src/core/movement.ts`. The current profile is `movement-v2`; previous measurements are invalid after the Sprint 2 tuning corrections. The current authoritative configuration hash is `b448f81412742439908850dbb8c158f654e093a8f42f819c746e1cd55348f946` (SHA-256 of `src/core/movement.ts`).
 
 ## Active configuration
 

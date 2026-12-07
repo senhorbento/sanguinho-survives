@@ -5,26 +5,25 @@ import { createMovementLabGame, isMovementLabEnabled } from './game/movement-lab
 class BootScene extends Phaser.Scene {
   private title?: Phaser.GameObjects.Text;
   private subtitle?: Phaser.GameObjects.Text;
+  private rotate?: Phaser.GameObjects.Text;
 
   create(): void {
     this.title = this.add.text(0, 0, 'Sanguinho Survives', { fontSize: '24px', color: '#ffffff' }).setOrigin(0.5);
     this.subtitle = this.add.text(0, 0, 'Protótipo em desenvolvimento', { fontSize: '16px', color: '#d5e5f2' }).setOrigin(0.5);
+    this.rotate = this.add.text(0, 0, 'Gire o celular para jogar.', { fontSize: '18px', color: '#ffffff' }).setOrigin(0.5);
     this.scale.on('resize', this.layout, this);
     this.layout(this.scale.gameSize);
   }
 
   private layout(size: Phaser.Structs.Size): void {
-    const safeTop = Math.max(24, this.scale.displayScale.y * 16);
     const centerX = size.width / 2;
     const centerY = size.height / 2;
     this.title?.setPosition(centerX, centerY - 24);
     this.subtitle?.setPosition(centerX, centerY + 12);
+    this.rotate?.setPosition(centerX, Math.max(24, centerY - 70));
+    this.rotate?.setVisible(window.innerHeight > window.innerWidth && window.innerWidth <= 768);
     const rotate = document.querySelector<HTMLElement>('#rotate');
     if (rotate) rotate.hidden = !(window.innerHeight > window.innerWidth && window.innerWidth <= 768);
-    if (rotate) {
-      rotate.style.top = `${safeTop + 8}px`;
-      rotate.style.left = `${centerX}px`;
-    }
     const debug = document.querySelector<HTMLElement>('#movement-debug');
     if (debug) debug.hidden = true;
     const game = document.querySelector<HTMLElement>('#game');

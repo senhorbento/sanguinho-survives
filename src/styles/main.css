@@ -26,25 +26,35 @@ body {
   overflow: hidden;
 }
 
+#rotate {
+  position: absolute;
+  z-index: 1;
+  margin: 0;
+  color: transparent;
+  font: 1px system-ui, sans-serif;
+  pointer-events: none;
+}
+
 #movement-debug {
   position: absolute;
   inset: 8px;
-  z-index: 2;
+  z-index: 10;
   margin: 0;
   color: #ffffff;
   font: 10px monospace;
   white-space: pre-wrap;
   pointer-events: none;
+  display: block;
 }
 
-#rotate {
+#movement-state {
   position: absolute;
-  z-index: 1;
+  inset: 8px;
+  z-index: 11;
   margin: 0;
-  transform: translateX(-50%);
   color: #ffffff;
-  font: 18px system-ui, sans-serif;
-  text-align: center;
+  font: 10px monospace;
+  white-space: pre-wrap;
   pointer-events: none;
 }
 

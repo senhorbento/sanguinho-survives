@@ -6,7 +6,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html'],
-      exclude: ['dist/**', 'node_modules/**', 'public/assets/**', 'tools/**', '**/*.config.*'],
+      exclude: ['dist/**', 'node_modules/**', 'public/assets/**', 'tools/**', 'tests/**', '**/*.config.*'],
     },
   },
 });
