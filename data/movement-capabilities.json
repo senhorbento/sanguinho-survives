@@ -1,0 +1,10 @@
+{
+  "configVersion": "movement-v1",
+  "units": "pixels",
+  "methodology": "Deterministic fixed-step characterization from the active movement configuration; jump distances use horizontal speed over airborne duration and safe limits subtract the configured margin.",
+  "movement": { "speed": 150, "acceleration": 900, "deceleration": 1100, "gravity": 900, "climbSpeed": 100 },
+  "jumps": { "singleHeight": 60.5, "singleDistance": 110, "doubleHeight": 110.5, "doubleDistance": 210, "wallJumpHeight": 55.1, "wallJumpDistance": 147 },
+  "collisionBoxes": { "standing": { "width": 20, "height": 34 }, "crouching": { "width": 20, "height": 22 }, "sliding": { "width": 28, "height": 16 } },
+  "timing": { "coyoteTimeMs": 100, "jumpBufferMs": 120, "slideDurationMs": 420 },
+  "safeLimits": { "margin": 8, "maxJumpDistance": 102, "maxJumpHeight": 52.5 }
+}

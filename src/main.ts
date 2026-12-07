@@ -1,9 +1,11 @@
 import Phaser from 'phaser';
 import './styles/main.css';
+import { createMovementLabGame, isMovementLabEnabled } from './game/movement-lab';
 
 class BootScene extends Phaser.Scene {
   private title?: Phaser.GameObjects.Text;
   private subtitle?: Phaser.GameObjects.Text;
+
   create(): void {
     this.title = this.add.text(0, 0, 'Sanguinho Survives', { fontSize: '24px', color: '#ffffff' }).setOrigin(0.5);
     this.subtitle = this.add.text(0, 0, 'Protótipo em desenvolvimento', { fontSize: '16px', color: '#d5e5f2' }).setOrigin(0.5);
@@ -23,6 +25,8 @@ class BootScene extends Phaser.Scene {
       rotate.style.top = `${safeTop + 8}px`;
       rotate.style.left = `${centerX}px`;
     }
+    const debug = document.querySelector<HTMLElement>('#movement-debug');
+    if (debug) debug.hidden = true;
     const game = document.querySelector<HTMLElement>('#game');
     if (game) {
       game.dataset.gameplayWidth = `${this.scale.displaySize.width}`;
@@ -33,7 +37,8 @@ class BootScene extends Phaser.Scene {
   }
 }
 
-new Phaser.Game({
+if (isMovementLabEnabled()) createMovementLabGame('game');
+else new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
   width: 640,

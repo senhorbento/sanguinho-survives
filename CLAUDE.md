@@ -32,7 +32,7 @@ Install Chromium for Playwright when needed with `npx playwright install --with-
 
 ## Architecture
 
-This is a strict TypeScript Phaser 3 platformer served by Vite. The current product is intentionally a boot-screen scaffold plus deterministic seed utilities; implement only the active roadmap sprint rather than anticipating later gameplay systems.
+This is a strict TypeScript Phaser 3 platformer served by Vite. The production boot remains a small scaffold while Sprint 2 adds a pure movement contract and a development-only laboratory at `/?lab=movement`; implement only the active roadmap sprint rather than anticipating later gameplay systems.
 
 The browser/Phaser composition root creates the game and owns the outer integration. Phaser scenes own rendering, engine lifecycles and Arcade Physics; HTML/CSS owns the shell and menus. Keep the following boundaries intact:
 

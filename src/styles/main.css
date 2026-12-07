@@ -26,6 +26,17 @@ body {
   overflow: hidden;
 }
 
+#movement-debug {
+  position: absolute;
+  inset: 8px;
+  z-index: 2;
+  margin: 0;
+  color: #ffffff;
+  font: 10px monospace;
+  white-space: pre-wrap;
+  pointer-events: none;
+}
+
 #rotate {
   position: absolute;
   z-index: 1;
