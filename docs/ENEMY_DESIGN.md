@@ -1,0 +1,2 @@
+# Enemies
+Cats and dogs: stomp only; caricatured defeat. Metro guard: approaches player, push only. Shield police enemy: shot only. Bus mixes previous enemy types. Beach common pivete: push then shot; slide allows safe passage. Boss pivete: approaches player, no damage, transitions to follower after crossing player, contributes to victory at five followers. Implement as separate class/state machine. Use readable telegraphs, fair spawn spacing and avoid unavoidable damage. Exact movement timings, animations and collision boxes to be tuned in prototype.

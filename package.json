@@ -1,0 +1,36 @@
+{
+  "name": "sanguinho-survives",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:e2e": "playwright test --grep-invert @visual",
+    "test:visual": "playwright test --grep @visual",
+    "validate:assets": "node tools/validate-assets.mjs",
+    "seeds:report": "node tools/seeds.mjs report",
+    "seeds:blacklist": "node tools/seeds.mjs blacklist",
+    "seeds:release": "node tools/seeds.mjs release",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run validate:assets && npm run build"
+  },
+  "dependencies": {
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.51.0",
+    "@types/node": "^22.0.0",
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0",
+    "typescript-eslint": "^8.0.0",
+    "typescript": "~5.8.3",
+    "vite": "^6.3.0",
+    "vitest": "^3.1.0",
+    "prettier": "^3.5.0"
+  }
+}
