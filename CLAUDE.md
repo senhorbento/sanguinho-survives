@@ -49,7 +49,7 @@ Use relative asset URLs for GitHub Pages. Avoid duplicated rules, global mutable
 
 `AGENTS.md` defines the mandatory regression-testing policy for every bug fix, including defects found during development, manual testing, automated testing or review. In particular, reproduce the defect, add and fail an automated regression test before the fix, implement the smallest correction, rerun the regression and relevant existing tests, review coverage, and commit the correction with its regression test together. Select unit, integration, E2E, visual or deterministic-seed coverage according to the defect boundary. Do not alter expectations, skip tests or update visual baselines to conceal a defect.
 
-Before claiming completion, run `npm run check` and `npm run test:e2e`; inspect UI changes with Playwright. Report commands, results and blockers in Portuguese. Keep source identifiers, documentation, tests and commits in English; player-facing copy is Brazilian Portuguese.
+Before claiming completion, run `npm run check` and the applicable separated E2E commands; inspect UI changes with Playwright. Report commands, results and blockers in Portuguese. Deployment is defined in `docs/DEPLOYMENT.md` and may publish only from `main` after quality gates pass. Keep source identifiers, documentation, tests and commits in English; player-facing copy is Brazilian Portuguese.
 
 ## External agent configuration
 

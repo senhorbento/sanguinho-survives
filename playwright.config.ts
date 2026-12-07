@@ -9,8 +9,11 @@ export default defineConfig({
   use: { baseURL, deviceScaleFactor: 1, colorScheme: 'dark', reducedMotion: 'reduce' },
   webServer: { command: 'npm run preview -- --host 127.0.0.1 --port 4173', url: baseURL, reuseExistingServer: false, timeout: 120_000 },
   projects: [
-    { name: 'desktop', use: { browserName: 'chromium', viewport: { width: 1280, height: 720 } } },
-    { name: 'mobile-landscape', use: { browserName: 'chromium', viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true } },
-    { name: 'mobile-portrait', use: { browserName: 'chromium', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
+    { name: 'desktop', testMatch: /desktop\/.*\.spec\.ts$/, use: { browserName: 'chromium', viewport: { width: 1280, height: 720 } } },
+    { name: 'mobile-landscape', testMatch: /mobile\/landscape\/.*\.spec\.ts$/, use: { browserName: 'chromium', viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true } },
+    { name: 'mobile-portrait', testMatch: /mobile\/portrait\/.*\.spec\.ts$/, use: { browserName: 'chromium', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
+    { name: 'shared-desktop', testMatch: /shared\/.*\.spec\.ts$/, use: { browserName: 'chromium', viewport: { width: 1280, height: 720 } } },
+    { name: 'shared-mobile-landscape', testMatch: /shared\/.*\.spec\.ts$/, use: { browserName: 'chromium', viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true } },
+    { name: 'shared-mobile-portrait', testMatch: /shared\/.*\.spec\.ts$/, use: { browserName: 'chromium', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
   ],
 });
