@@ -47,7 +47,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - run: npm run build
       - run: npm run test:e2e:desktop
+        env:
+          DEBUG: pw:webserver
 
   e2e-mobile-landscape:
     name: e2e-mobile-landscape
@@ -60,7 +63,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - run: npm run build
       - run: npm run test:e2e:mobile:landscape
+        env:
+          DEBUG: pw:webserver
 
   e2e-mobile-portrait:
     name: e2e-mobile-portrait
@@ -73,7 +79,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - run: npm run build
       - run: npm run test:e2e:mobile:portrait
+        env:
+          DEBUG: pw:webserver
 
   visual:
     name: visual
@@ -86,7 +95,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - run: npm run build
       - run: npm run test:visual
+        env:
+          DEBUG: pw:webserver
 
   quality:
     if: github.ref == 'refs/heads/main'
