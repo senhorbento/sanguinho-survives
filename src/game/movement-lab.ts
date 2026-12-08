@@ -17,11 +17,9 @@ class MovementLabScene extends Phaser.Scene {
     movingPlatforms: [{ x: 280, y: 250, width: 80, height: 8 }],
     bounds: { left: 0, right: 640, top: 48, bottom: 300 },
   };
-  private touchPointers = new Map<number, 'left' | 'right' | 'down' | 'jump' | 'slide'>();
+  private touchPointers = new Map<number, 'left' | 'right' | 'up' | 'down' | 'jump' | 'slide'>();
   private touchControls!: Phaser.GameObjects.Container;
   private touchEnabled = false;
-  private touchButtons = new Map<Phaser.GameObjects.Rectangle, 'left' | 'right' | 'down' | 'jump' | 'slide'>();
-  private touchButtonPointers = new Map<number, Phaser.GameObjects.Rectangle>();
 
   create(): void {
     const debugElement = document.querySelector<HTMLElement>('#movement-debug');
@@ -86,20 +84,25 @@ class MovementLabScene extends Phaser.Scene {
     keyboard.on('keyup-DOWN', () => { input.down = false; input.climb = false; });
     keyboard.on('keydown-SHIFT', () => { input.slide = true; });
     keyboard.on('keyup-SHIFT', () => { input.slide = false; });
-    const releasePointer = (pointer: Phaser.Input.Pointer): void => {
-      const button = this.touchButtonPointers.get(pointer.id);
-      if (!button) return;
-      this.touchButtonPointers.delete(pointer.id);
-      if (this.touchPointers.get(pointer.id) === this.touchButtons.get(button)) {
-        this.touchPointers.delete(pointer.id);
-      }
-      button.setFillStyle(0x182b3b, 0.7);
+    this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      if (!this.touchEnabled) return;
+      const action = this.touchActionAt(pointer.x, pointer.y);
+      if (action) this.touchPointers.set(pointer.id, action);
       this.applyTouchInputs();
-    };
-    this.input.on('pointercancel', releasePointer);
-    this.input.on('pointerupoutside', releasePointer);
-    this.input.on('pointerup', releasePointer);
-    this.input.on('gameout', () => { this.resetInput(); });
+    });
+    this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => {
+      this.touchPointers.delete(pointer.id);
+      this.applyTouchInputs();
+    });
+    this.input.on('pointercancel', (pointer: Phaser.Input.Pointer) => {
+      this.touchPointers.delete(pointer.id);
+      this.applyTouchInputs();
+    });
+    this.input.on('gameout', () => { this.touchPointers.clear(); this.applyTouchInputs(); });
+    this.input.on('pointerupoutside', (pointer: Phaser.Input.Pointer) => {
+      this.touchPointers.delete(pointer.id);
+      this.applyTouchInputs();
+    });
     window.addEventListener('resize', () => this.updateTouchVisibility());
     window.addEventListener('orientationchange', () => this.resetInput());
     window.addEventListener('blur', () => this.resetInput());
@@ -108,8 +111,6 @@ class MovementLabScene extends Phaser.Scene {
 
   private resetInput(): void {
     this.touchPointers.clear();
-    this.touchButtonPointers.forEach(button => button.setFillStyle(0x182b3b, 0.7));
-    this.touchButtonPointers.clear();
     Object.assign(input, EMPTY_INPUT);
     Object.assign(previousInput, EMPTY_INPUT);
     this.applyTouchInputs();
@@ -122,27 +123,32 @@ class MovementLabScene extends Phaser.Scene {
     if (portrait) this.resetInput();
   }
 
+  private touchActionAt(x: number, y: number): 'left' | 'right' | 'up' | 'down' | 'jump' | 'slide' | undefined {
+    if (x < 220) {
+      if (y < 120) return 'up';
+      if (y < 240) return x < 110 ? 'left' : 'right';
+      return 'down';
+    }
+    if (x > 420) return y < 180 ? 'jump' : 'slide';
+    return undefined;
+  }
+
   private createTouchControls(): Phaser.GameObjects.Container {
     const container = this.add.container(0, 0).setScrollFactor(0).setDepth(20);
-    const button = (x: number, y: number, label: string, action: 'left' | 'right' | 'down' | 'jump' | 'slide') => {
+    const button = (x: number, y: number, label: string, action: 'left' | 'right' | 'up' | 'down' | 'jump' | 'slide') => {
       const background = this.add.rectangle(x, y, 64, 52, 0x182b3b, 0.7).setStrokeStyle(2, 0xb9d8e8, 0.8);
       const text = this.add.text(x, y, label, { color: '#ffffff', fontSize: '20px' }).setOrigin(0.5);
       background.setInteractive({ useHandCursor: false });
-      this.touchButtons.set(background, action);
-      background.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
-        const previousButton = this.touchButtonPointers.get(pointer.id);
-        if (previousButton && previousButton !== background) {
-          previousButton.setFillStyle(0x182b3b, 0.7);
-        }
-        this.touchButtonPointers.set(pointer.id, background);
-        this.touchPointers.set(pointer.id, action);
-        background.setFillStyle(0x5d9bb5, 0.9);
-        this.applyTouchInputs();
-      });
+      background.on('pointerdown', (pointer: Phaser.Input.Pointer) => { this.touchPointers.set(pointer.id, action); background.setFillStyle(0x5d9bb5, 0.9); this.applyTouchInputs(); });
+      const release = (pointer: Phaser.Input.Pointer) => { this.touchPointers.delete(pointer.id); background.setFillStyle(0x182b3b, 0.7); this.applyTouchInputs(); };
+      background.on('pointerup', release);
+      background.on('pointerout', release);
+      background.on('pointerupoutside', release);
       container.add([background, text]);
     };
     button(48, 224, '←', 'left');
     button(128, 224, '→', 'right');
+    button(88, 164, '↑', 'up');
     button(88, 284, '↓', 'down');
     button(520, 164, 'A', 'jump');
     button(520, 284, 'S', 'slide');
@@ -152,9 +158,9 @@ class MovementLabScene extends Phaser.Scene {
   private applyTouchInputs(): void {
     input.left = [...this.touchPointers.values()].includes('left');
     input.right = [...this.touchPointers.values()].includes('right');
-    input.jump = [...this.touchPointers.values()].includes('jump');
+    input.jump = [...this.touchPointers.values()].includes('jump') || [...this.touchPointers.values()].includes('up');
     input.down = [...this.touchPointers.values()].includes('down');
-    input.climb = input.down;
+    input.climb = [...this.touchPointers.values()].includes('up') || input.down;
     input.slide = [...this.touchPointers.values()].includes('slide');
   }
 }
