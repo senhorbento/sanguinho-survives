@@ -124,7 +124,8 @@ export function simulateMovement(body: MovementBody, input: MovementInput, abili
   const direction = Number(input.right) - Number(input.left);
   const crouching = abilities.crouch && input.down && body.grounded;
   const targetSpeed = direction * config.runSpeed * (crouching ? config.crouchSpeedMultiplier : 1);
-  const previousFootY = body.y + (body.state === 'crouching' ? config.crouchingBox.height : body.state === 'sliding' ? config.slidingBox.height : config.standingBox.height) / 2;
+  const previousBox = body.state === 'crouching' ? config.crouchingBox : body.state === 'sliding' ? config.slidingBox : config.standingBox;
+  const previousFootY = body.y + previousBox.height / 2;
   const horizontalRate = direction === 0 ? config.deceleration : config.acceleration;
   let velocityX = approach(body.velocityX, targetSpeed, horizontalRate * dt);
   let velocityY = body.velocityY;
@@ -169,8 +170,7 @@ export function simulateMovement(body: MovementBody, input: MovementInput, abili
   } else if (slideRemainingMs > 0) {
     velocityX = body.velocityX < 0 ? -config.slideSpeed : config.slideSpeed;
     state = 'sliding';
-  }
-  else if (crouching) state = 'crouching';
+  } else if (crouching) state = 'crouching';
   if (body.ceilingBlocked && (state === 'crouching' || state === 'sliding')) state = 'crouching';
   const box = state === 'sliding' ? config.slidingBox : state === 'crouching' ? config.crouchingBox : config.standingBox;
   const nextY = grounded && (state === 'crouching' || state === 'sliding') ? previousFootY - box.height / 2 : body.y + velocityY * dt;

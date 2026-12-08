@@ -38,14 +38,29 @@ describe('movement contracts', () => {
     expect(held.y + held.box.height / 2).toBe(crouched.y + crouched.box.height / 2);
   });
 
-  it('keeps crouching continuous and triggers slide once per activation', () => {
-    const crouched = simulateMovement(grounded, { ...EMPTY_INPUT, down: true }, { ...INITIAL_ABILITIES, crouch: true }, 16);
-    const sliding = simulateMovement(grounded, { ...EMPTY_INPUT, slide: true, slidePressed: true }, { ...INITIAL_ABILITIES, slide: true }, 16);
-    const heldSlide = simulateMovement(sliding, { ...EMPTY_INPUT, slide: true, slidePressed: false }, { ...INITIAL_ABILITIES, slide: true }, 16);
-    expect(crouched.box).toEqual(MOVEMENT_CONFIG.crouchingBox);
-    expect(sliding.box).toEqual(MOVEMENT_CONFIG.slidingBox);
-    expect(heldSlide.slideRemainingMs).toBeLessThan(sliding.slideRemainingMs);
-    expect(MOVEMENT_CONFIG.slideSpeed).toBe(276);
+  it('keeps crouching continuous and preserves feet across repeated frames', () => {
+    let snapshot = simulateMovement(grounded, EMPTY_INPUT, INITIAL_ABILITIES, 0);
+    const footY = grounded.y + MOVEMENT_CONFIG.standingBox.height / 2;
+    for (let frame = 0; frame < 120; frame += 1) {
+      snapshot = simulateMovement(snapshot, { ...EMPTY_INPUT, down: true }, { ...INITIAL_ABILITIES, crouch: true }, 16);
+      expect(snapshot.state).toBe('crouching');
+      expect(snapshot.box).toEqual(MOVEMENT_CONFIG.crouchingBox);
+      expect(snapshot.y + snapshot.box.height / 2).toBe(footY);
+    }
+  });
+
+  it('expires a held slide and requires a fresh press to reactivate', () => {
+    const abilities = { ...INITIAL_ABILITIES, slide: true };
+    let snapshot = simulateMovement(grounded, { ...EMPTY_INPUT, slide: true, slidePressed: true }, abilities, 16);
+    const initialRemaining = snapshot.slideRemainingMs;
+    snapshot = simulateMovement(snapshot, { ...EMPTY_INPUT, slide: true, slidePressed: false }, abilities, MOVEMENT_CONFIG.slideDurationMs);
+    expect(snapshot.slideRemainingMs).toBe(0);
+    expect(snapshot.state).not.toBe('sliding');
+    const heldAfterExpiry = simulateMovement(snapshot, { ...EMPTY_INPUT, slide: true, slidePressed: false }, abilities, 16);
+    expect(heldAfterExpiry.slideRemainingMs).toBe(0);
+    const reactivated = simulateMovement(heldAfterExpiry, { ...EMPTY_INPUT, slide: true, slidePressed: true }, abilities, 16);
+    expect(reactivated.slideRemainingMs).toBe(initialRemaining);
+    expect(reactivated.state).toBe('sliding');
   });
 
   it('resolves platform, wall, ceiling, boundary, and moving-platform collisions', () => {
