@@ -16,6 +16,8 @@ export default defineConfig({
     { name: 'shared-desktop', testMatch: /shared\/.*\.spec\.ts$/, use: { browserName: 'chromium', viewport: { width: 1280, height: 720 } } },
     { name: 'shared-mobile-landscape', testMatch: /shared\/.*\.spec\.ts$/, use: { browserName: 'chromium', viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true } },
     { name: 'shared-mobile-portrait', testMatch: /shared\/.*\.spec\.ts$/, use: { browserName: 'chromium', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
+    { name: 'shared-mobile-landscape', testMatch: /shared\/.*\.spec\.ts$/, use: { browserName: 'chromium', viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true } },
+    { name: 'shared-mobile-portrait', testMatch: /shared\/.*\.spec\.ts$/, use: { browserName: 'chromium', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
     { name: 'visual-desktop', testMatch: /visual\/.*\.spec\.ts$/, use: { browserName: 'chromium', viewport: { width: 1280, height: 720 } } },
     { name: 'visual-mobile-landscape', testMatch: /visual\/.*\.spec\.ts$/, use: { browserName: 'chromium', viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true } },
     { name: 'visual-mobile-portrait', testMatch: /visual\/.*\.spec\.ts$/, use: { browserName: 'chromium', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },

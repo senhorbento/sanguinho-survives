@@ -55,7 +55,7 @@ test('recalculates the gameplay area after viewport resize', async ({ page }, in
 test('renders the portrait guidance inside the game UI', async ({ page }, info) => {
   await page.goto('/');
   const guidance = page.getByText('Gire o celular para jogar.');
-  if (info.project.name === 'mobile-portrait') {
+  if (info.project.name.includes('mobile-portrait')) {
     await expect(guidance).toBeVisible();
     expect(await guidance.evaluate(element => element.closest('canvas') !== null || element.closest('#game') !== null)).toBeTruthy();
   } else {
