@@ -40,7 +40,7 @@ Quality and development commands:
 - `npm run test:e2e:mobile:landscape` / `npm run test:e2e:mobile:portrait` — run one mobile orientation.
 - `npx playwright test tests/e2e/boot.spec.ts --project=desktop` — run one E2E file in one project.
 - `npx playwright test -g "test name"` — run matching Playwright tests.
-- `npm run test:visual` — compare human-approved screenshots; fails when baselines are absent.
+- `npm run test:visual` — compare human-approved screenshots; fails when baselines are absent. Visual tests must disable dynamic telemetry through their explicit test URL, not environment-specific game logic.
 - `npm run test:visual:generate` — generate candidates for manual review only; never approve, replace or commit them without owner approval.
 - `npm run validate:assets` — validate `public/assets/manifest.json`.
 - `npm run build` / `npm run preview` — build or serve the production bundle.

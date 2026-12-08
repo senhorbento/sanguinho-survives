@@ -5,6 +5,9 @@ const abilities: MovementAbilities = { ...INITIAL_ABILITIES, doubleJump: true, w
 const input: MovementInput = { ...EMPTY_INPUT };
 const previousInput: MovementInput = { ...EMPTY_INPUT };
 
+export const MOVEMENT_LAB_TELEMETRY_QUERY = 'telemetry';
+export const shouldRenderMovementTelemetry = (search = window.location.search): boolean => new URLSearchParams(search).get(MOVEMENT_LAB_TELEMETRY_QUERY) !== 'off';
+
 class MovementLabScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Rectangle;
   private snapshot!: MovementSnapshot;
@@ -20,6 +23,7 @@ class MovementLabScene extends Phaser.Scene {
   private touchPointers = new Map<number, 'left' | 'right' | 'up' | 'down' | 'jump' | 'slide'>();
   private touchControls!: Phaser.GameObjects.Container;
   private touchEnabled = false;
+  private renderTelemetry = shouldRenderMovementTelemetry();
 
   create(): void {
     const debugElement = document.querySelector<HTMLElement>('#movement-debug');
@@ -57,7 +61,8 @@ class MovementLabScene extends Phaser.Scene {
     this.snapshot = simulateMovement(this.snapshot, currentInput, abilities, elapsed);
     this.snapshot = resolveMovementCollisions({ previousX, previousY, nextX: this.snapshot.x, nextY: this.snapshot.y, snapshot: this.snapshot, world: this.collisionWorld });
     this.player.setPosition(this.snapshot.x, this.snapshot.y).setSize(this.snapshot.box.width, this.snapshot.box.height);
-    const debugText = `LABORATÓRIO DE MOVIMENTO\nX ${this.snapshot.x.toFixed(1)}  Y ${this.snapshot.y.toFixed(1)}\nVX ${this.snapshot.velocityX.toFixed(1)}  VY ${this.snapshot.velocityY.toFixed(1)}\nEstado ${this.snapshot.state}  Chão ${this.snapshot.grounded ? 'sim' : 'não'}\nHabilidades ${Object.entries(abilities).filter(([, enabled]) => enabled).map(([name]) => name).join(', ')}\nInput ${Object.entries(input).filter(([, active]) => active).map(([name]) => name).join(', ') || 'nenhum'}\nCaixa ${this.snapshot.box.width}x${this.snapshot.box.height}\nFPS ${this.game.loop.actualFps.toFixed(0)}  timestep ${elapsed.toFixed(2)}ms\nSalto máx. ${characterizePhysics().jumps.singleHeight.toFixed(1)}px`;
+    const telemetry = `FPS ${this.game.loop.actualFps.toFixed(0)}  timestep ${elapsed.toFixed(2)}ms`;
+    const debugText = `LABORATÓRIO DE MOVIMENTO\nX ${this.snapshot.x.toFixed(1)}  Y ${this.snapshot.y.toFixed(1)}\nVX ${this.snapshot.velocityX.toFixed(1)}  VY ${this.snapshot.velocityY.toFixed(1)}\nEstado ${this.snapshot.state}  Chão ${this.snapshot.grounded ? 'sim' : 'não'}\nHabilidades ${Object.entries(abilities).filter(([, enabled]) => enabled).map(([name]) => name).join(', ')}\nInput ${Object.entries(input).filter(([, active]) => active).map(([name]) => name).join(', ') || 'nenhum'}\nCaixa ${this.snapshot.box.width}x${this.snapshot.box.height}${this.renderTelemetry ? `\n${telemetry}` : ''}\nSalto máx. ${characterizePhysics().jumps.singleHeight.toFixed(1)}px`;
     this.overlay.setText(debugText);
     const debugElement = document.querySelector<HTMLElement>('#movement-debug');
     if (debugElement) debugElement.textContent = debugText;
