@@ -1,14 +1,130 @@
 name: CI
-on: [push, pull_request]
+
+on:
+  push:
+    branches:
+      - 'sprint/**'
+      - main
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  checks:
+  check:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    name: check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - run: npm install
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
       - run: npm run check
+
+  e2e-desktop:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    name: e2e-desktop
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - run: npm run build
+      - run: npm run test:e2e:desktop
+        env:
+          DEBUG: pw:webserver
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-desktop-results
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+
+  e2e-mobile-landscape:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    name: e2e-mobile-landscape
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run test:e2e:mobile:landscape
+        env:
+          DEBUG: pw:webserver
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-mobile-landscape-results
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+
+  e2e-mobile-portrait:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    name: e2e-mobile-portrait
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run test:e2e:mobile:portrait
+        env:
+          DEBUG: pw:webserver
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-mobile-portrait-results
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+
+  visual:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    name: visual
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run test:visual
+        env:
+          DEBUG: pw:webserver
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-results
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
