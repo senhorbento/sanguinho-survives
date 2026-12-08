@@ -12,9 +12,9 @@ test.describe('movement laboratory', () => {
     await page.goto('/?lab=movement');
     await page.keyboard.down('ArrowRight');
     await expect.poll(() => page.locator('#movement-state').textContent()).toMatch(/VX [1-9]/);
-    await page.keyboard.press('Space');
-    await page.keyboard.up('ArrowRight');
-    await expect(page.locator('#movement-state')).toContainText(/Estado (jumping|falling)/);
+    await page.keyboard.down('Space');
+    await expect.poll(() => page.locator('#movement-state').textContent()).toMatch(/Estado (jumping|falling)/);
+    await page.keyboard.up('Space');
   });
 
 });
