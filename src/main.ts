@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import './styles/main.css';
 import { createMovementLabGame, isMovementLabEnabled } from './game/movement-lab';
+import { createArcadePocGame } from './game/arcade-poc';
 
 class BootScene extends Phaser.Scene {
   private title?: Phaser.GameObjects.Text;
@@ -36,7 +37,9 @@ class BootScene extends Phaser.Scene {
   }
 }
 
-if (isMovementLabEnabled()) createMovementLabGame('game');
+const search = new URLSearchParams(window.location.search);
+if (search.get('lab') === 'arcade-poc') createArcadePocGame('game');
+else if (isMovementLabEnabled()) createMovementLabGame('game');
 else new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',

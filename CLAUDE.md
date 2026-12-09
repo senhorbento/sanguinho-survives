@@ -43,10 +43,12 @@ Quality and development commands:
 - `npm run test:visual` — compare human-approved screenshots; fails when baselines are absent. Visual tests must disable dynamic telemetry through their explicit test URL, not environment-specific game logic.
 - `npm run test:visual:generate` — generate candidates for manual review only; never approve, replace or commit them without owner approval.
 - `npm run validate:assets` — validate `public/assets/manifest.json`.
+- `npm run validate:movement` — verify the runtime movement configuration against `data/movement-capabilities.json`.
 - `npm run build` / `npm run preview` — build or serve the production bundle.
-- `npm run seeds:report` — report seed registry counts; it does not approve seeds.
+- `npm run seeds:report` — report registry counts; it does not approve seeds.
 - `npm run seeds:blacklist -- <chapter> <difficulty> <seed> <reason>` — record a rejected candidate.
 - `npm run seeds:release` — validate release-ready campaign metadata; it is expected to fail before approved campaign seeds exist.
+- `npm run test:release:preview` / `npm run test:release:complete` — validate release-stage gates without publishing.
 
 ## Architecture
 
@@ -63,6 +65,12 @@ This is a strict TypeScript, Vite and Phaser 3 platformer using Arcade Physics, 
 - Future chapters, enemies, bosses and procedural content should remain data-driven and follow the relevant documents under `docs/`.
 
 Use one shared physics configuration for runtime and generation validation. The active movement profile in `data/movement-capabilities.json` must match `MOVEMENT_CONFIG_VERSION` and the configuration in `src/core/movement.ts`. Avoid duplicated rules, global mutable state and unbounded loops.
+
+## Agent coordination
+
+Agents may autonomously implement approved sprint work, create local branches and commits, write and run tests, correct QA/Reviewer findings, adjust approved-scope test laboratories and update technical documentation. The coordinating manager owns the cycle: Developer implements, Reviewer audits, QA validates, Developer corrects, then Reviewer and QA revalidate. Continue this cycle without requesting owner approval for routine in-scope work.
+
+Owner approval remains required for significant architectural changes, functional requirement changes, sprint-scope changes, feature removal, definitive functional or visual acceptance, sprint closure, remote configuration changes, push, merge and deployment. Centralize approval requests and consolidated reports through the manager. Do not update visual baselines without explicit owner approval.
 
 ## Testing and completion
 

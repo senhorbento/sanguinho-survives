@@ -69,7 +69,9 @@ export function resolveMovementCollisions(step: CollisionStep): MovementSnapshot
   const halfHeight = snapshot.box.height / 2;
   const previous: CollisionRect = { x: step.previousX - halfWidth, y: step.previousY - halfHeight, width: snapshot.box.width, height: snapshot.box.height };
   const current: CollisionRect = { x: step.nextX - halfWidth, y: step.nextY - halfHeight, width: snapshot.box.width, height: snapshot.box.height };
-  const obstacles = [...world.solids, ...(world.movingPlatforms ?? [])];
+  const obstacles = snapshot.state === 'climbing'
+    ? [...world.solids.filter(obstacle => obstacle.y + obstacle.height < world.bounds.bottom), ...(world.movingPlatforms ?? [])]
+    : [...world.solids, ...(world.movingPlatforms ?? [])];
   let x = step.nextX;
   let y = step.nextY;
   let velocityX = snapshot.velocityX;
@@ -82,11 +84,13 @@ export function resolveMovementCollisions(step: CollisionStep): MovementSnapshot
     if (!overlaps(current, obstacle)) continue;
     const obstacleBottom = obstacle.y + obstacle.height;
     const obstacleRight = obstacle.x + obstacle.width;
-    if (snapshot.velocityY >= 0 && previous.y + previous.height <= obstacle.y && current.y + current.height >= obstacle.y) {
+    const descending = step.nextY >= step.previousY;
+    const crossedTop = previous.y + previous.height <= obstacle.y && current.y + current.height >= obstacle.y;
+    if (descending && crossedTop) {
       y = obstacle.y - halfHeight;
       velocityY = 0;
       grounded = true;
-    } else if (snapshot.velocityY < 0 && previous.y >= obstacleBottom && current.y <= obstacleBottom) {
+    } else if (!descending && previous.y >= obstacleBottom && current.y <= obstacleBottom) {
       y = obstacleBottom + halfHeight;
       velocityY = 0;
       ceilingBlocked = true;
@@ -124,7 +128,8 @@ export function simulateMovement(body: MovementBody, input: MovementInput, abili
   const direction = Number(input.right) - Number(input.left);
   const crouching = abilities.crouch && input.down && body.grounded;
   const targetSpeed = direction * config.runSpeed * (crouching ? config.crouchSpeedMultiplier : 1);
-  const previousFootY = body.y + (body.state === 'crouching' ? config.crouchingBox.height : body.state === 'sliding' ? config.slidingBox.height : config.standingBox.height) / 2;
+  const previousBox = body.state === 'crouching' ? config.crouchingBox : body.state === 'sliding' ? config.slidingBox : config.standingBox;
+  const previousFootY = body.y + previousBox.height / 2;
   const horizontalRate = direction === 0 ? config.deceleration : config.acceleration;
   let velocityX = approach(body.velocityX, targetSpeed, horizontalRate * dt);
   let velocityY = body.velocityY;
@@ -173,8 +178,9 @@ export function simulateMovement(body: MovementBody, input: MovementInput, abili
   else if (crouching) state = 'crouching';
   if (body.ceilingBlocked && (state === 'crouching' || state === 'sliding')) state = 'crouching';
   const box = state === 'sliding' ? config.slidingBox : state === 'crouching' ? config.crouchingBox : config.standingBox;
-  const nextY = grounded && (state === 'crouching' || state === 'sliding') ? previousFootY - box.height / 2 : body.y + velocityY * dt;
-  return { ...body, velocityX, velocityY, x: body.x + velocityX * dt, y: nextY, grounded, state, jumpsUsed, coyoteRemainingMs, jumpBufferRemainingMs, slideRemainingMs, box };
+  const postureChangesOnGround = grounded && (state === 'crouching' || state === 'sliding' || body.state === 'crouching' || body.state === 'sliding');
+  const nextY = postureChangesOnGround ? previousFootY - box.height / 2 : body.y + velocityY * dt;
+  return { ...body, velocityX, velocityY, x: body.x + velocityX * dt, y: nextY, grounded: state === 'climbing' ? false : grounded, state, jumpsUsed, coyoteRemainingMs, jumpBufferRemainingMs, slideRemainingMs, box };
 }
 
 export type PhysicsCapabilities = { configVersion: string; units: 'pixels' | 'milliseconds'; methodology: string; movement: { speed: number; acceleration: number; deceleration: number; gravity: number; climbSpeed: number }; jumps: { singleHeight: number; singleDistance: number; doubleHeight: number; doubleDistance: number; wallJumpHeight: number; wallJumpDistance: number }; collisionBoxes: { standing: MovementConfig['standingBox']; crouching: MovementConfig['crouchingBox']; sliding: MovementConfig['slidingBox'] }; timing: { coyoteTimeMs: number; jumpBufferMs: number; slideDurationMs: number }; safeLimits: { margin: number; maxJumpDistance: number; maxJumpHeight: number }; };

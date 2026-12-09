@@ -25,12 +25,13 @@
     "test:visual:generate": "playwright test --grep @visual --update-snapshots",
     "test:coverage": "vitest run --coverage",
     "validate:assets": "node tools/validate-assets.mjs",
+    "validate:movement": "node tools/validate-movement-capabilities.mjs",
     "seeds:report": "node tools/seeds.mjs report",
     "seeds:blacklist": "node tools/seeds.mjs blacklist",
     "seeds:release": "node tools/seeds.mjs release",
     "test:release:preview": "node tools/release-stage.mjs preview",
     "test:release:complete": "node tools/release-stage.mjs complete",
-    "check": "npm run check:runtime && npm run typecheck && npm run lint && npm run test && npm run validate:assets && npm run build"
+    "check": "npm run check:runtime && npm run typecheck && npm run lint && npm run test && npm run validate:assets && npm run validate:movement && npm run build"
   },
   "dependencies": {
     "phaser": "^3.90.0"
